@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="HANATo専用のローカルSNS投稿制作スタジオ" />
+    <title>HANATo SNS Studio</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#composer">入力欄へ移動</a>
+    <div class="app-shell">
+      <aside class="history-panel" aria-label="投稿履歴">
+        <header class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div><strong>HANATo</strong><small>SNS studio</small></div>
+        </header>
+        <button class="new-post-button" id="new-post" type="button"><span>＋</span> 新しい投稿</button>
+        <div class="history-heading"><h2>制作履歴</h2><span id="history-count">0件</span></div>
+        <nav id="history-list" class="history-list" aria-label="保存された投稿"></nav>
+        <footer class="local-note"><span class="status-dot"></span><span><strong>ローカルモード</strong><br />外部送信・課金なし</span></footer>
+      </aside>
+
+      <main class="conversation-panel">
+        <header class="topbar">
+          <div><p class="account-label">Instagram / @hanato.kg</p><h1 id="project-title">投稿をつくる</h1></div>
+          <span class="mode-badge">MVP · mock</span>
+        </header>
+
+        <section class="stepper-wrap" aria-labelledby="progress-title">
+          <div class="section-title"><h2 id="progress-title">制作の進み具合</h2><span id="progress-copy">テーマを待っています</span></div>
+          <ol class="stepper" id="stepper"></ol>
+        </section>
+
+        <section class="chat" id="chat" aria-live="polite">
+          <div class="empty-chat" id="empty-chat">
+            <div class="stem-illustration" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p>テーマをひとつ、話すように入力してください。</p>
+            <button class="text-button" id="use-sample" type="button">入力例を使う</button>
+          </div>
+          <div id="message-list" class="message-list"></div>
+        </section>
+
+        <div class="error-banner" id="error-banner" role="alert" hidden>
+          <span aria-hidden="true">!</span><div><strong>処理を続けられませんでした</strong><p id="error-text"></p></div><button id="dismiss-error" type="button" aria-label="エラーを閉じる">×</button>
+        </div>
+
+        <form class="composer" id="composer">
+          <label for="theme-input">投稿テーマ</label>
+          <div class="composer-row">
+            <textarea id="theme-input" rows="2" placeholder="例：新入社員を迎える受付に、春の花を飾る意味を伝えて" required></textarea>
+            <button class="send-button" type="submit"><span>下書きをつくる</span><b aria-hidden="true">↗</b></button>
+          </div>
+          <p>Claude・画像生成・Muse連携は現在モックです。実投稿はしません。</p>
+        </form>
+      </main>
+
+      <aside class="editor-panel" aria-label="投稿の編集とプレビュー">
+        <div class="editor-empty" id="editor-empty"><p>下書きを作成すると、ここに原稿と画像が並びます。</p></div>
+        <div id="editor-content" hidden>
+          <header class="editor-header"><div><p>POST CANVAS</p><h2>投稿プレビュー</h2></div><span id="save-state">自動保存</span></header>
+          <div class="tabs" role="tablist" aria-label="編集内容">
+            <button role="tab" aria-selected="true" aria-controls="draft-tab" id="draft-tab-button" tabindex="0">原稿</button>
+            <button role="tab" aria-selected="false" aria-controls="image-tab" id="image-tab-button" tabindex="-1">画像</button>
+          </div>
+          <section id="draft-tab" role="tabpanel" aria-labelledby="draft-tab-button" class="tab-panel">
+            <label>投稿構成<textarea data-field="structure" rows="5"></textarea></label>
+            <label>本文<textarea data-field="caption" rows="9"></textarea><span class="char-count" id="caption-count"></span></label>
+            <label>ハッシュタグ<textarea data-field="hashtags" rows="3"></textarea></label>
+            <label>画像生成指示<textarea data-field="imagePrompt" rows="5"></textarea></label>
+            <label>代替テキスト<textarea data-field="altText" rows="3"></textarea></label>
+          </section>
+          <section id="image-tab" role="tabpanel" aria-labelledby="image-tab-button" class="tab-panel" hidden>
+            <figure class="post-preview"><img id="preview-image" alt="" /><figcaption><span>@hanato.kg</span><b id="image-version"></b></figcaption></figure>
+            <div class="image-actions">
+              <button id="regenerate-image" class="secondary-button" type="button">画像を再生成</button>
+              <button id="download-image" class="secondary-button" type="button">画像案を保存</button>
+            </div>
+            <p class="mock-caption">現在は通信しないSVGモックです。生成指示の変更内容を反映して別案を作ります。</p>
+          </section>
+          <div class="approval-panel">
+            <div><p>最終確認</p><strong id="approval-copy">本文と画像を確認してください</strong></div>
+            <button id="approve-button" class="approve-button" type="button">承認して書き出す</button>
+          </div>
+          <button id="download-bundle" class="download-button" type="button" hidden>Muse用JSONをダウンロード</button>
+          <p class="publish-guard">Instagram公開は本MVPの対象外です。承認しても投稿されません。</p>
+        </div>
+      </aside>
+    </div>
+    <dialog id="approval-dialog">
+      <form method="dialog">
+        <p class="dialog-kicker">FINAL CHECK</p><h2>この内容を承認しますか？</h2>
+        <p>承認記録とMuse用JSONを作成します。Instagramへの投稿や外部送信、API課金は発生しません。</p>
+        <div><button value="cancel" class="secondary-button">戻って確認</button><button value="confirm" class="approve-button">承認を記録</button></div>
+      </form>
+    </dialog>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
